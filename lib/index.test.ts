@@ -163,6 +163,30 @@ describe("mini cases", () => {
       "stroke-width": 0,
     });
   });
+  it("gpx reads line styles with a namespace prefix", () => {
+    const dom = new xmldom.DOMParser().parseFromString(
+      `<gpx xmlns="http://www.topografix.com/GPX/1/1"
+        xmlns:style="http://www.topografix.com/GPX/gpx_style/0/2">
+        <rte>
+          <extensions>
+            <style:line>
+              <style:color>893380</style:color>
+              <style:opacity>0.5</style:opacity>
+              <style:width>25.4</style:width>
+            </style:line>
+          </extensions>
+          <rtept lat="1" lon="2"/><rtept lat="1" lon="3"/>
+        </rte>
+      </gpx>`,
+      "text/xml"
+    ) as unknown as Document;
+    const [route] = tj.gpx(dom).features;
+    expect(route.properties).toMatchObject({
+      stroke: "#893380",
+      "stroke-opacity": 0.5,
+    });
+    expect(route.properties?.["stroke-width"]).toBeCloseTo(96);
+  });
   it("kml StyleMap uses the normal Pair regardless of order", () => {
     const dom = new xmldom.DOMParser().parseFromString(
       `<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
