@@ -25,6 +25,25 @@ describe("coord", () => {
       [1, 2],
     ]);
   });
+  it("parses tuples separated by commas instead of whitespace", () => {
+    expect(coord("13.08925,37.517,0,13.0859,37.517,0")).toEqual([
+      [13.08925, 37.517, 0],
+      [13.0859, 37.517, 0],
+    ]);
+    // Mixed with a whitespace-separated tuple
+    expect(coord("1,2,3,4,5,6 7,8")).toEqual([
+      [1, 2, 3],
+      [4, 5, 6],
+      [7, 8],
+    ]);
+  });
+  it("keeps reading a single tuple as before", () => {
+    expect(coord("42,24")).toEqual([[42, 24]]);
+    expect(coord("42,24,4")).toEqual([[42, 24, 4]]);
+    // Not a multiple of three: no unambiguous split, so the
+    // extra components are dropped as they were before.
+    expect(coord("1,2,3,4")).toEqual([[1, 2, 3]]);
+  });
 });
 
 describe("gx:Track", () => {

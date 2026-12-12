@@ -23,13 +23,25 @@ export function coord1(value: string): Position {
  * Get all coordinates from a coordinate array as [[],[]]
  */
 export function coord(value: string): Position[] {
-  return value
-    .trim()
-    .split(splitSpace)
-    .map(coord1)
-    .filter((coord) => {
-      return coord.length >= 2;
-    });
+  const coordinates: Position[] = [];
+  for (const tuple of value.trim().split(splitSpace)) {
+    const parts = tuple.split(",");
+    if (parts.length > 3 && parts.length % 3 === 0) {
+      // Some producers separate tuples with commas instead of
+      // whitespace, e.g. "13.08925,37.517,0,13.0859,37.517,0".
+      // A valid tuple has at most three components, so a longer
+      // run that divides into triples can only be read that way,
+      // with altitude present in every tuple.
+      for (let i = 0; i < parts.length; i += 3) {
+        coordinates.push(coord1(parts.slice(i, i + 3).join(",")));
+      }
+    } else {
+      coordinates.push(coord1(tuple));
+    }
+  }
+  return coordinates.filter((coord) => {
+    return coord.length >= 2;
+  });
 }
 
 function gxCoords(
