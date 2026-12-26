@@ -52,7 +52,7 @@ export interface Folder {
    * * "address",
    * * "description",
    * * "phoneNumber",
-   * * "visibility",
+   * * "id",
    */
   meta: {
     [key: string]: unknown;
@@ -125,6 +125,8 @@ const FOLDER_PROPS = [
 
 function getFolder(node: Element): Folder {
   const meta: P = {};
+  const id = node.getAttribute("id");
+  if (id) meta.id = id;
 
   for (const child of Array.from(node.childNodes)) {
     if (isElement(child) && FOLDER_PROPS.includes(child.tagName as any)) {
