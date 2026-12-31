@@ -142,6 +142,27 @@ describe("mini cases", () => {
       heart: [140, 141],
     });
   });
+  it("gpx keeps point extension text that starts with a number", () => {
+    const point = (lon: number, power: string, network: string) =>
+      `<trkpt lat="1" lon="${lon}"><extensions>
+        <power>${power}</power>
+        <network>${network}</network>
+        <fix>2024-01-01T00:00:0${lon}Z</fix>
+      </extensions></trkpt>`;
+    const dom = new xmldom.DOMParser().parseFromString(
+      `<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>
+        ${point(2, "250", "5G")}
+        ${point(3, " -1.5e1 ", "LTE")}
+      </trkseg></trk></gpx>`,
+      "text/xml"
+    ) as unknown as Document;
+    const [track] = tj.gpx(dom).features;
+    expect(track.properties?.coordinateProperties).toEqual({
+      powers: [250, -15],
+      networks: ["5G", "LTE"],
+      fixs: ["2024-01-01T00:00:02Z", "2024-01-01T00:00:03Z"],
+    });
+  });
   it("gpx line style keeps an opacity or width of 0", () => {
     const dom = new xmldom.DOMParser().parseFromString(
       `<gpx xmlns="http://www.topografix.com/GPX/1/1">

@@ -31,7 +31,12 @@ function abbreviateName(name: string) {
   return ["heart", "gpxtpx:hr", "hr"].includes(name) ? "heart" : name;
 }
 
+const NUMBER = /^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i;
+
+/**
+ * Only convert values that are a number as a whole. parseFloat alone
+ * would turn text like "2024-01-01T10:00:00Z" into 2024.
+ */
 function parseNumeric(val: string) {
-  const num = Number.parseFloat(val);
-  return Number.isNaN(num) ? val : num;
+  return NUMBER.test(val) ? Number.parseFloat(val) : val;
 }
